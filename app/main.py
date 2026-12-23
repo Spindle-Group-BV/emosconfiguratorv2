@@ -162,3 +162,14 @@ def show_version():
 def health():
     """Simple health check endpoint."""
     return {"msg": "ok"}
+
+
+@app.get("/api/r6c/slots")
+def r6c_slots():
+    """Last completed scan. Detection does not imply a working RTSP stream."""
+    try:
+        return json.loads(Path("/var/lib/emos-r6c/discovery.json").read_text())
+    except FileNotFoundError:
+        return {"scanned_at": None, "slots": [], "overflow": []}
+    except (OSError, ValueError) as exc:
+        raise HTTPException(503, "Camera snapshot unavailable") from exc

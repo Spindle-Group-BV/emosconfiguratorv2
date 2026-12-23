@@ -1,0 +1,19 @@
+[Unit]
+Description=Spindle EMOS camera discovery
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=emos-discovery
+StateDirectory=emos-r6c
+EnvironmentFile=-/etc/emos/r6c.conf
+WorkingDirectory=/opt/emos
+ExecStart=/usr/bin/python3 -B -m app.r6c_discovery
+TimeoutStartSec=10
+CapabilityBoundingSet=CAP_NET_RAW
+AmbientCapabilities=CAP_NET_RAW
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
