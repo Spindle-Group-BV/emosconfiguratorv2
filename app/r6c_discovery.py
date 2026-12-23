@@ -102,5 +102,8 @@ def scan(path, interface):
 
 
 if __name__ == "__main__":
-    print(json.dumps(scan(Path("/var/lib/emos-r6c/discovery.json"),
-                          os.getenv("EMOS_CAMERA_IFACE", "eth0"))))
+    settings = Path("/var/lib/emos-control/settings.json")
+    interface = os.getenv("EMOS_CAMERA_IFACE", "eth0")
+    if settings.exists():
+        interface = json.loads(settings.read_text())["interface"]
+    print(json.dumps(scan(Path("/var/lib/emos-r6c/discovery.json"), interface)))

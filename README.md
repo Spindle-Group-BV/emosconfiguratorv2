@@ -1,6 +1,6 @@
 # EMOS Configurator
 
-NanoPi R6C development: [discovery, streaming and image staging](firmware/r6c/README.md). Open `/r6c` for stream status.
+NanoPi R6C development: [discovery, streaming and image staging](firmware/r6c/README.md). Open `/r6c` for stream settings. See [eMMC build instructions](firmware/r6c/BUILD.md).
 
 Tool for configuring EMOS cameras via hotspot or wired setup.
 

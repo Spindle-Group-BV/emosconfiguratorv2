@@ -1,54 +1,154 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="nl">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Spindle | EMOS R6C</title>
+<title>Spindle | EMOS Streamingbox</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f2f5f8;color:#112c40;font:16px system-ui}
-main{max-width:1080px;margin:5vh auto;padding:20px}header{display:flex;align-items:center;justify-content:space-between}
-a{color:#006559}small{font-weight:bold;letter-spacing:.14em}h1{font-size:clamp(26px,4vw,40px);margin-bottom:6px}
-p{color:#4a6274}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr));gap:16px}
-article{border:1px solid #d6dfe6;background:white;padding:22px;border-radius:12px}
-h2{font-size:20px;margin:0 0 16px}dl{display:grid;grid-template-columns:auto 1fr;gap:12px;margin:0}
-dt{color:#506475}dd{text-align:right;margin:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
-.good{color:#007354;font-weight:650}.bad{color:#a63613;font-weight:650}
+*{box-sizing:border-box}body{margin:0;background:#f2f5f7;color:#152e3e;font:15px system-ui}
+header{background:#102b3b;color:white}header div,main{max-width:1120px;margin:auto;padding:20px 24px}
+header div,.bar,.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+b{letter-spacing:.14em}header span{color:#acccd4}#host,.actions{margin-left:auto}
+h1{font-size:clamp(24px,4vw,34px);letter-spacing:-.04em;margin:0}h2{font-size:18px;margin:0}
+.bar{margin:14px 0}p,small,dt{color:#526a79}p{line-height:1.55}small{display:block;margin-top:6px}
+button,input,select{font:inherit;border:1px solid #c5d2d8;border-radius:7px;padding:10px 12px;background:white;color:inherit;min-width:0}
+button{cursor:pointer;font-weight:600}button:hover{border-color:#008876}button.primary{background:#006b60;color:white;border-color:#006b60}
+button:disabled,input:disabled,select:disabled{opacity:.55;cursor:default}
+section,.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+article,dialog{background:white;border:1px solid #d9e2e7;border-radius:14px;padding:20px;color:inherit}
+article .bar{margin-top:0}article button{margin-left:auto;font-size:13px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:9px;margin:18px 0}dd{text-align:right;margin:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.tag{font-size:13px;background:#edf2f5;border-radius:6px;padding:5px 8px;color:#42596a}
+.good{color:#006454;background:#d9f6ec}.bad{color:#9e371c;background:#ffede4}
+footer{padding:18px 0;color:#526a79;font-size:13px}
+dialog{width:min(510px,95vw);max-height:92vh}dialog::backdrop{background:#102b3b88}
+label{display:grid;gap:6px;font-size:14px;font-weight:500}label.inline{display:flex;align-items:center;margin:15px 0}
+input[type=checkbox]{accent-color:#006b60;width:18px;height:18px}
+fieldset{border:0;padding:0;margin:16px 0;min-width:0}
+[hidden]{display:none!important}#error{color:#a22}#notice{padding:10px 14px;border-radius:8px;background:#fff2d6}
+@media(max-width:710px){section{grid-template-columns:1fr}main{padding:14px}.actions{margin-left:0}article{padding:15px}header div{padding:15px}#host{display:none}}
 </style>
+<header><div><b>SPINDLE</b><span>EMOS / R6C</span><span id="host"></span></div></header>
 <main>
-<header><small>SPINDLE / R6C</small><a href="/">Configurator</a></header>
-<h1>EMOS-camera’s</h1>
-<p id="scan" role="status">Status ophalen…</p>
+<div class="bar"><h1>Cameraoverzicht</h1><div class="actions">
+<button id="network">Camera-interface</button><button class="primary" id="scan">Nu scannen</button></div></div>
+<p id="info">Status ophalen…</p>
+<p id="notice" role="status" hidden></p>
 <section id="cards"></section>
-<p>Detectie toont de laatste netwerkscan. RTSP toont of MediaMTX videopakketten levert.</p>
+<footer id="system"></footer>
 </main>
+<dialog id="edit">
+<form id="form">
+<h2 id="heading"></h2>
+<p id="hint"></p>
+<fieldset id="net"><label>Camera-interface<select id="iface"></select></label></fieldset>
+<fieldset id="video">
+<label class="inline"><input type="checkbox" id="enabled">Stream inschakelen</label>
+<label>Uitgaande codec<select id="codec"><option value="h264">H.264</option><option value="h265">H.265</option><option value="mjpeg">MJPEG doorgeven</option></select></label>
+<fieldset class="grid" id="encode">
+<label>Doel (kbit/s)<input id="kbps" type="number" min="250" max="10000" required></label>
+<label>Max. fps<select id="fps"><option>5</option><option>10</option><option>15</option><option>20</option><option>25</option><option>30</option></select></label>
+<label>Resolutie<select id="resolution"><option value="source">Origineel</option><option value="960x720">960 × 720</option><option value="640x480">640 × 480</option></select></label>
+<label>JPEG-decoder<select id="decoder"><option value="mppjpegdec">Rockchip MPP</option><option value="jpegdec">CPU</option></select></label>
+</fieldset>
+<small id="rate"></small>
+</fieldset>
+<label>Beheersleutel<input id="secret" type="password" autocomplete="off" required></label>
+<p id="error" role="alert"></p>
+<div class="bar"><button type="button" id="cancel">Annuleren</button><button class="primary" id="submit">Opslaan</button></div>
+</form>
+</dialog>
 <script>
-const cards=document.querySelector('#cards'), info=document.querySelector('#scan');
-const labels={starting:'Start op',waiting:'Wacht op camera',disabled:'Uitgeschakeld',
-receiving:'Video ontvangen',down:'Geen video',error:'Procesfout',stale:'Controle verlopen',unknown:'Onbekend'};
-function add(parent,tag,value,style=''){
- const e=document.createElement(tag);e.textContent=value;e.className=style;parent.append(e);return e;
+const $=id=>document.getElementById(id);
+let settings, state, editing, pending, timer, generation=0;
+const labels={starting:'Start op',waiting:'Wacht op camera',disabled:'Uitgeschakeld',receiving:'Video ontvangen',down:'Geen video',error:'Procesfout',stale:'Controle verlopen',unknown:'Onbekend'};
+function add(p,tag,value,style=''){
+ const e=document.createElement(tag);e.textContent=value;e.className=style;p.append(e);return e;
+}
+async function request(path,options={}){
+ const r=await fetch('/api/r6c/'+path,{cache:'no-store',signal:AbortSignal.timeout(6000),...options});
+ const body=await r.json();
+ if(!r.ok)throw Error(typeof body.detail==='string'?body.detail:'Controleer de invoer.');
+ return body;
+}
+function notice(text){$('notice').hidden=!text;$('notice').textContent=text}
+function render(){
+ const sys=state.system;
+ $('host').textContent=sys.host;
+ $('system').textContent='Kernel '+sys.kernel+'  ·  Systeembelasting (1 min) '+sys.load+'  ·  RAM '+(sys.ram??'—')+'%  ·  CPU/SoC '+(sys.temperature??'—')+' °C';
+ const fresh=state.fresh&&state.interface===settings.interface;
+ $('info').textContent=settings.interface+'  ·  '+(state.scanned_at?'Laatste scan '+new Date(state.scanned_at).toLocaleString('nl-NL')+(fresh?'':' · verouderd of andere interface'):'Nog geen scan');
+ if(pending&&(state.scanned_at!==pending.before||Date.now()>pending.until))pending=null;
+ notice([pending?'Scan aangevraagd…':'',state.overflow.length?'Geen vrij slot voor '+state.overflow.join(', '):'',state.interfaces.includes(settings.interface)?'':'Camera-interface ontbreekt'].filter(Boolean).join(' · '));
+ $('cards').replaceChildren();
+ for(let i=1;i<=4;i++){
+  const cam=state.slots.find(c=>c.slot===i), status=state.workers[i], p=settings.profiles[i];
+  const box=add($('cards'),'article',''), top=add(box,'div','','bar');
+  add(top,'h2','Slot '+i);add(top,'span',labels[status]||'Onbekend','tag '+(status==='receiving'?'good':['error','down'].includes(status)?'bad':''));
+  add(top,'button','Instellen').onclick=()=>openEditor(i);
+  const dl=add(box,'dl','');
+  function field(k,v){add(dl,'dt',k);add(dl,'dd',v)}
+  field('Detectie',!fresh?'Onbekend':!cam?'Vrij':cam.detected?'Gezien':'Afwezig');
+  field('MAC',cam?.mac||'—');field('Bron',cam?.ip||'—');
+  field('UDP-doel',cam?cam.destination+':'+cam.udp_dport:'—');
+  field('Profiel',(p.enabled?'Aan':'Uit')+' · '+(p.codec==='mjpeg'?'MJPEG':p.codec.toUpperCase()+' · '+p.kbps+' kbit/s · '+p.fps+' fps'));
+  add(box,'small','RTSP via klantnetwerk · :8554/slot'+i);
+ }
 }
 async function refresh(){
+ clearTimeout(timer);
+ const n=++generation;
  try{
-  const r=await fetch('/api/r6c/status',{cache:'no-store',signal:AbortSignal.timeout(4500)});
-  if(!r.ok)throw Error();
-  const data=await r.json();
-  cards.replaceChildren();
-  info.textContent=data.scanned_at?'Laatste scan op '+data.interface+' · '+new Date(data.scanned_at).toLocaleString('nl-NL')+(data.fresh?'':' · verouderd'):'Wacht op eerste scan';
-  if(data.overflow.length)info.textContent+=' · Geen vrij slot voor '+data.overflow.join(', ');
-  for(let i=1;i<=4;i++){
-   const cam=data.slots.find(c=>c.slot===i), status=data.workers[i];
-   const box=add(cards,'article','');add(box,'h2','Slot '+i);
-   const dl=add(box,'dl','');
-   function field(k,v,style){add(dl,'dt',k);add(dl,'dd',v,style)}
-   field('Detectie',!data.fresh?'Onbekend':!cam?'Vrij':cam.detected?'Gezien':'Afwezig');
-   field('MAC',cam?.mac||'—');field('Bron',cam?.ip||'—');
-   field('UDP-doel',cam?cam.destination+':'+cam.udp_dport:'—');
-   field('RTSP',labels[status]||'Onbekend',status==='receiving'?'good':['error','down'].includes(status)?'bad':'');
-   field('Pad','/slot'+i);
-  }
- }catch{cards.replaceChildren();info.textContent='Status niet beschikbaar. Nieuwe poging over vijf seconden.'}
- finally{setTimeout(refresh,5000)}
+  const result=await Promise.all([request('status'),request('settings')]);
+  if(n!==generation)return;
+  [state,settings]=result;render();
+ }catch(e){if(n===generation){$('cards').replaceChildren();$('info').textContent='Status niet beschikbaar';notice(e.message);settings=null}}
+ finally{if(n===generation)timer=setTimeout(refresh,5000)}
 }
+function rate(){
+ const raw=$('codec').value==='mjpeg';
+ $('encode').disabled=raw;
+ $('rate').textContent=raw?'MJPEG behoudt de oorspronkelijke bitrate, resolutie en framerate.':'CBR-doelwaarde per camera. Pieken en netwerkoverhead kunnen hoger uitvallen.';
+}
+function openEditor(id){
+ if(!settings)return;
+ editing={id,config:JSON.parse(JSON.stringify(settings))};
+ $('error').textContent='';$('video').hidden=$('video').disabled=typeof id!=='number';
+ $('net').hidden=$('net').disabled=id!=='net';
+ $('heading').textContent=id==='net'?'Camera-interface':id==='scan'?'Camera’s zoeken':'Stream · slot '+id;
+ $('hint').textContent=id==='net'?'Wijzigt de ontvangstinterface voor alle slots. IP-adressen blijven ongewijzigd.':id==='scan'?'Vraag een nieuwe passieve scan aan op '+settings.interface+'.':'Een profielwijziging kan deze stream kort onderbreken.';
+ $('submit').textContent=id==='scan'?'Scan starten':'Opslaan';
+ $('iface').replaceChildren(...state.interfaces.map(v=>new Option(v,v)));
+ $('iface').value=settings.interface;
+ const p=settings.profiles[id];
+ if(p){
+  $('enabled').checked=p.enabled;
+  for(const key of ['codec','kbps','fps','decoder','resolution'])$(key).value=p[key]??'source';
+  rate();
+ }
+ $('edit').showModal();
+}
+$('network').onclick=()=>openEditor('net');$('scan').onclick=()=>openEditor('scan');
+$('codec').onchange=rate;$('cancel').onclick=()=>$('edit').close();
+$('edit').onclose=()=>{$('secret').value=''};
+$('form').onsubmit=async e=>{
+ e.preventDefault();
+ const {id,config}=editing, headers={Authorization:'Bearer '+$('secret').value};
+ $('submit').disabled=true;
+ try{
+  if(id==='scan'){
+   await request('scan',{method:'POST',headers});
+   pending={before:state.scanned_at,until:Date.now()+15000};
+  }else{
+   if(id==='net')config.interface=$('iface').value;
+   else config.profiles[id]={enabled:$('enabled').checked,codec:$('codec').value,kbps:Number($('kbps').value),fps:Number($('fps').value),resolution:$('resolution').value,decoder:$('decoder').value};
+   const {revision,...body}=config;
+   headers['Content-Type']='application/json';
+   await request('settings?revision='+revision,{method:'PUT',headers,body:JSON.stringify(body)});
+  }
+  $('edit').close();await refresh();
+ }catch(err){$('error').textContent=err.message}
+ finally{$('submit').disabled=false}
+};
 refresh();
 </script>
 </html>

@@ -1,0 +1,13 @@
+[Unit]
+Description=Provision per-device Spindle identity
+Before=ssh.service emos-control.service
+After=local-fs.target
+ConditionPathExists=!/var/lib/spindle/provisioned
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -B /opt/emos/firstboot.py
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

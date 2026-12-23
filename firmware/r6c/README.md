@@ -8,7 +8,7 @@ Run from the repository root with Python 3.10+ and systemd.
 Use a trusted writable Linux staging directory. The script installs only the
 scanner, sysusers entry and timer. Supply an Ubuntu root filesystem with
 Python 3 and systemd-sysusers. Deploy the updated configurator separately.
-Bootloader, OS provisioning, video pipelines and eFlasher packaging are pending.
+For full staging and eFlasher packaging see [BUILD.md](BUILD.md).
 Do not run the Raspberry Pi installer on the R6C.
 
 Check the physical camera NIC with ip link. To override eth0 put
@@ -65,7 +65,7 @@ The worker binds by destination, so isolate camera traffic and avoid port
 reuse during a scan. Hardware throughput, MPP permissions and plugin
 negotiation still require a board test.
 
-Open /r6c on the updated FastAPI server for a read-only dashboard. The legacy
+Open /r6c on the updated FastAPI server for the management dashboard. The legacy
 Pi configuration page remains independent. GET /api/r6c/status distinguishes
 scan freshness from delivery. Run unit tests from the project root with
 `python3 -m unittest discover -s tests -p 'test_r6c*.py'`.

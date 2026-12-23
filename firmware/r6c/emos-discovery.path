@@ -1,0 +1,9 @@
+[Unit]
+Description=Run discovery when requested through the dashboard
+
+[Path]
+PathChanged=/var/lib/emos-control/scan.request
+Unit=emos-discovery.service
+
+[Install]
+WantedBy=multi-user.target
