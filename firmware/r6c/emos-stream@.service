@@ -1,0 +1,22 @@
+[Unit]
+Description=Spindle EMOS publisher for slot %i
+After=network-online.target mediamtx.service
+Wants=network-online.target emos-discovery.timer
+
+[Service]
+WorkingDirectory=/opt/emos
+ExecStart=/usr/bin/python3 -B -m app.r6c_stream %i
+User=emos-stream
+RuntimeDirectory=emos-stream-%i
+RuntimeDirectoryPreserve=restart
+Environment=XDG_CACHE_HOME=/run/emos-stream-%i
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=6
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

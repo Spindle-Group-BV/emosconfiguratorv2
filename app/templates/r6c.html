@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="nl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spindle | EMOS R6C</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f8;color:#112c40;font:16px system-ui}
+main{max-width:1080px;margin:5vh auto;padding:20px}header{display:flex;align-items:center;justify-content:space-between}
+a{color:#006559}small{font-weight:bold;letter-spacing:.14em}h1{font-size:clamp(26px,4vw,40px);margin-bottom:6px}
+p{color:#4a6274}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr));gap:16px}
+article{border:1px solid #d6dfe6;background:white;padding:22px;border-radius:12px}
+h2{font-size:20px;margin:0 0 16px}dl{display:grid;grid-template-columns:auto 1fr;gap:12px;margin:0}
+dt{color:#506475}dd{text-align:right;margin:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.good{color:#007354;font-weight:650}.bad{color:#a63613;font-weight:650}
+</style>
+<main>
+<header><small>SPINDLE / R6C</small><a href="/">Configurator</a></header>
+<h1>EMOS-camera’s</h1>
+<p id="scan" role="status">Status ophalen…</p>
+<section id="cards"></section>
+<p>Detectie toont de laatste netwerkscan. RTSP toont of MediaMTX videopakketten levert.</p>
+</main>
+<script>
+const cards=document.querySelector('#cards'), info=document.querySelector('#scan');
+const labels={starting:'Start op',waiting:'Wacht op camera',disabled:'Uitgeschakeld',
+receiving:'Video ontvangen',down:'Geen video',error:'Procesfout',stale:'Controle verlopen',unknown:'Onbekend'};
+function add(parent,tag,value,style=''){
+ const e=document.createElement(tag);e.textContent=value;e.className=style;parent.append(e);return e;
+}
+async function refresh(){
+ try{
+  const r=await fetch('/api/r6c/status',{cache:'no-store',signal:AbortSignal.timeout(4500)});
+  if(!r.ok)throw Error();
+  const data=await r.json();
+  cards.replaceChildren();
+  info.textContent=data.scanned_at?'Laatste scan op '+data.interface+' · '+new Date(data.scanned_at).toLocaleString('nl-NL')+(data.fresh?'':' · verouderd'):'Wacht op eerste scan';
+  if(data.overflow.length)info.textContent+=' · Geen vrij slot voor '+data.overflow.join(', ');
+  for(let i=1;i<=4;i++){
+   const cam=data.slots.find(c=>c.slot===i), status=data.workers[i];
+   const box=add(cards,'article','');add(box,'h2','Slot '+i);
+   const dl=add(box,'dl','');
+   function field(k,v,style){add(dl,'dt',k);add(dl,'dd',v,style)}
+   field('Detectie',!data.fresh?'Onbekend':!cam?'Vrij':cam.detected?'Gezien':'Afwezig');
+   field('MAC',cam?.mac||'—');field('Bron',cam?.ip||'—');
+   field('UDP-doel',cam?cam.destination+':'+cam.udp_dport:'—');
+   field('RTSP',labels[status]||'Onbekend',status==='receiving'?'good':['error','down'].includes(status)?'bad':'');
+   field('Pad','/slot'+i);
+  }
+ }catch{cards.replaceChildren();info.textContent='Status niet beschikbaar. Nieuwe poging over vijf seconden.'}
+ finally{setTimeout(refresh,5000)}
+}
+refresh();
+</script>
+</html>
