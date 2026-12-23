@@ -1,0 +1,65 @@
+name: EMOS R6C
+on:
+  push:
+    branches: [main, feature/nanopi-r6c-streamingbox]
+    paths: ['app/r6c*.py', 'app/templates/r6c.html', 'firmware/r6c/**', 'tests/*r6c*', '.github/workflows/r6c.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          python3 -m pip install fastapi uvicorn httpx
+          for script in firmware/r6c/*.sh; do bash -n "$script"; done
+          python3 -m unittest discover -s tests -p 'test_r6c*.py'
+          PYTHONPATH=. python3 tests/r6c_fixture.py &
+          pid=$!
+          trap 'kill "$pid"' EXIT
+          curl --retry 8 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:18483/ >/dev/null
+          node tests/r6c_ui.mjs
+          python3 firmware/r6c/demo.py Spindle-EMOS-demo.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: r6c-preview
+          path: Spindle-EMOS-demo.html
+  installer:
+    needs: verify
+    if: github.ref == 'refs/heads/main' && vars.R6C_BUILD == 'enabled'
+    runs-on: [self-hosted, linux, r6c-isolated]
+    environment: r6c-firmware
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build manual eFlasher image on ephemeral runner
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/r6c-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          test -s /srv/r6c/nics
+          sudo env EMOS_NICS="$(cat /srv/r6c/nics)" EMOS_RELEASE_PEM=/srv/r6c/release.pem \
+            bash firmware/r6c/build-emmc.sh /srv/r6c/sd-fuse /srv/r6c/noble-root "$out" build
+          mkdir artifact
+          sudo find "$out/out" -maxdepth 1 -type f -name "*.img.gz*" -exec cp {} artifact/ +
+          sudo chmod 644 artifact/*
+          cd artifact
+          sha256sum -c ./*.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: r6c-installer
+          path: artifact/
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
