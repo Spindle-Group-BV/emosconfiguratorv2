@@ -85,13 +85,15 @@ def assign(previous, seen, now):
     return dict(scanned_at=now, slots=[slots[i] for i in sorted(slots)], overflow=overflow)
 
 
-def scan(path, interface):
+def scan(path, interface, epoch=0):
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.with_suffix(".lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        old = json.loads(path.read_text())["slots"] if path.exists() else []
+        snapshot = json.loads(path.read_text()) if path.exists() else {}
+        old = snapshot.get("slots", []) if snapshot.get("epoch", 0) == epoch else []
         result = assign(old, capture(interface), datetime.now(timezone.utc).isoformat())
         result["interface"] = interface
+        result["epoch"] = epoch
         with tempfile.NamedTemporaryFile(dir=path.parent, delete=False, mode="w") as out:
             json.dump(result, out, indent=2)
             out.flush()
@@ -104,6 +106,8 @@ def scan(path, interface):
 if __name__ == "__main__":
     settings = Path("/var/lib/emos-control/settings.json")
     interface = os.getenv("EMOS_CAMERA_IFACE", "eth0")
+    epoch = 0
     if settings.exists():
-        interface = json.loads(settings.read_text())["interface"]
-    print(json.dumps(scan(Path("/var/lib/emos-r6c/discovery.json"), interface)))
+        data = json.loads(settings.read_text())
+        interface, epoch = data["interface"], data.get("epoch", 0)
+    print(json.dumps(scan(Path("/var/lib/emos-r6c/discovery.json"), interface, epoch)))

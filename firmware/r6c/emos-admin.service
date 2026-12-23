@@ -1,0 +1,17 @@
+[Unit]
+Description=Spindle EMOS network and signed application maintenance
+After=network.target emos-firstboot.service
+
+[Service]
+RuntimeDirectory=emos-admin
+StateDirectory=emos-admin
+StateDirectoryMode=0700
+ExecStart=/usr/bin/python3 -I -B /opt/emos/admin.py
+Restart=always
+RestartSec=3
+PrivateTmp=yes
+ProtectHome=yes
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

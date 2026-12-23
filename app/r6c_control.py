@@ -1,4 +1,8 @@
 """Management API. Run standalone on the R6C, separate from legacy Pi admin routes."""
+import subprocess
+import threading
+from fastapi import Request, Response
+from starlette.concurrency import run_in_threadpool
 import fcntl
 import hmac
 import json
@@ -67,7 +71,7 @@ def settings():
 @router.get("/api/r6c/settings")
 def read_settings():
     try:
-        return settings()
+        return {k: v for k, v in settings().items() if k != "epoch"}
     except (OSError, ValueError):
         raise HTTPException(503, "Geen leesbaar streamprofiel")
 
@@ -75,14 +79,20 @@ def read_settings():
 @router.put("/api/r6c/settings")
 def save(body: Settings, revision: int, authorization: str = Header("")):
     authorize(authorization)
-    if body.interface not in interfaces() or set(body.profiles) != set("1234"):
+    return store(body, revision)
+
+
+def store(body, revision, reset=False):
+    if (not reset and body.interface not in interfaces()) or set(body.profiles) != set("1234"):
         raise HTTPException(422, "Kies een aanwezige interface en alle vier slots")
     with (DATA / "settings.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
-        if read_settings()["revision"] != revision:
+        current = settings()
+        if current["revision"] != revision:
             raise HTTPException(409, "Deze configuratie is gewijzigd. Herlaad de pagina.")
         result = body.model_dump() if hasattr(body, "model_dump") else body.dict()
         result["revision"] = revision + 1
+        result["epoch"] = revision + 1 if reset else current.get("epoch", 0)
         with tempfile.NamedTemporaryFile(dir=DATA, mode="w", delete=False) as out:
             json.dump(result, out)
             os.fchmod(out.fileno(), 0o644)
@@ -90,6 +100,7 @@ def save(body: Settings, revision: int, authorization: str = Header("")):
             os.fsync(out.fileno())
         os.replace(out.name, DATA / "settings.json")
         (DATA / "scan.request").touch()
+        result.pop("epoch")
         return result
 
 
@@ -108,6 +119,82 @@ def r6c_slots():
         return {"scanned_at": None, "slots": [], "overflow": []}
     except (OSError, ValueError):
         raise HTTPException(503, "Camerastatus onleesbaar")
+
+
+ADMIN = Path("/run/emos-admin")
+preview_slots = threading.BoundedSemaphore(4)
+
+
+@router.get("/api/r6c/preview/{slot}")
+def preview(slot: int, authorization: str = Header("")):
+    authorize(authorization)
+    if slot not in range(1, 5):
+        raise HTTPException(404, "Onbekend slot")
+    if not preview_slots.acquire(False):
+        raise HTTPException(429, "Te veel gelijktijdige beelden")
+    try:
+        result = subprocess.run([
+            "/usr/bin/ffmpeg", "-nostdin", "-loglevel", "error", "-rtsp_transport", "tcp",
+            "-i", f"rtsp://127.0.0.1:8554/slot{slot}", "-frames:v", "1",
+            "-vf", "scale=640:-2", "-c:v", "mjpeg", "-threads", "1", "-f", "image2pipe", "pipe:1"
+        ], capture_output=True, timeout=6, check=True)
+        if not result.stdout.startswith(b"\xff\xd8"):
+            raise ValueError()
+        return Response(result.stdout, media_type="image/jpeg", headers={"Cache-Control": "no-store"})
+    except (ValueError, OSError, subprocess.SubprocessError):
+        raise HTTPException(503, "Geen camerabeeld")
+    finally:
+        preview_slots.release()
+
+
+@router.post("/api/r6c/reset")
+def reset(revision: int, authorization: str = Header("")):
+    authorize(authorization)
+    defaults = Settings(interface=read_settings()["interface"], profiles=json.loads(PROFILES.read_text()))
+    return store(defaults, revision, reset=True)
+
+
+def admin(op, data):
+    try:
+        with socket.socket(socket.AF_UNIX) as channel:
+            channel.settimeout(8)
+            channel.connect(str(ADMIN / "control"))
+            channel.sendall(json.dumps([op, data]).encode())
+            channel.shutdown(socket.SHUT_WR)
+            with channel.makefile("rb") as reader:
+                result = json.loads(reader.read(4096))
+    except (OSError, ValueError):
+        raise HTTPException(503, "Beheerservice niet bereikbaar. Controleer de apparaatstatus.")
+    if "error" in result:
+        raise HTTPException(409, result["error"])
+    return result
+
+
+@router.post("/api/r6c/ports", status_code=202)
+def network(data: dict, authorization: str = Header("")):
+    authorize(authorization)
+    return admin("ports", data)
+
+
+@router.post("/api/r6c/confirm")
+def confirm(data: dict, authorization: str = Header("")):
+    authorize(authorization)
+    return admin("confirm", data)
+
+
+@router.post("/api/r6c/update", status_code=202)
+async def update(request: Request, authorization: str = Header("")):
+    authorize(authorization)
+    raw = bytearray()
+    async for chunk in request.stream():
+        if len(raw) + len(chunk) > 1048576:
+            raise HTTPException(413, "Bestand te groot")
+        raw.extend(chunk)
+    try:
+        data = json.loads(raw)
+    except ValueError:
+        raise HTTPException(422, "Ongeldig pakket")
+    return await run_in_threadpool(admin, "update", data)
 
 
 def system_info():
@@ -142,7 +229,13 @@ def r6c_status():
         except (OSError, ValueError, KeyError, TypeError):
             status = "unknown"
         workers[slot] = status
-    return dict(snapshot, fresh=fresh, workers=workers, interfaces=interfaces(), system=system_info())
+    try:
+        info = json.loads((ADMIN / "status.json").read_text())
+    except (ValueError, OSError):
+        info = {}
+    return dict(snapshot, admin=bool(info), trial=info.get("trial"), ports=info.get("ports", {}),
+                version=info.get("version"), managed=info.get("managed", False),
+                remaining=max(0, int(info.get("expires", 0) - time.monotonic())), fresh=fresh, workers=workers, interfaces=interfaces(), system=system_info())
 
 
 @router.get("/r6c", response_class=HTMLResponse)

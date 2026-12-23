@@ -9,7 +9,8 @@ install -Dm644 app/r6c_control.py "$root/opt/emos/app/r6c_control.py"
 install -Dm644 app/templates/r6c.html "$root/opt/emos/app/templates/r6c.html"
 install -Dm644 firmware/r6c/firstboot.py "$root/opt/emos/firstboot.py"
 echo 'u emos-control - "EMOS control" /nonexistent' > "$root/usr/lib/sysusers.d/emos-control.conf"
-for unit in emos-firstboot.service emos-control.service emos-discovery.path; do
+install -Dm644 firmware/r6c/admin.py "$root/opt/emos/admin.py"
+for unit in emos-admin.service emos-firstboot.service emos-control.service emos-discovery.path; do
     install -m644 "firmware/r6c/$unit" "$units/"
     ln -sfn "../$unit" "$units/multi-user.target.wants/$unit"
 done

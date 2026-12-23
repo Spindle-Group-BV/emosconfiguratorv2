@@ -78,7 +78,7 @@ class Control(unittest.TestCase):
         for _ in range(2):
             subprocess.run(["bash", "firmware/r6c/stage-control.sh", str(self.root)], check=True)
         links = list((self.root/"etc/systemd/system").glob("*.wants/*"))
-        self.assertEqual(len(links), 9)
+        self.assertEqual(len(links), 10)
         self.assertTrue(all(link.is_file() for link in links))
         self.assertFalse((self.root/"etc/emos/admin-token").exists())
         self.assertTrue((self.root/"opt/emos/app/templates/r6c.html").is_file())
@@ -103,3 +103,26 @@ class Control(unittest.TestCase):
         self.assertEqual(keys.call_count, 2)
         self.assertEqual(token.read_text(), before)
         self.assertEqual(token.stat().st_mode & 0o777, 0o600)
+
+    def test_reset(self):
+        url = self.base + "reset?revision=0"
+        self.assertEqual(self.api.post(url).status_code, 401)
+        self.assertEqual(self.api.post(url, headers=self.auth).status_code, 200)
+        self.assertEqual(self.api.post(url, headers=self.auth).status_code, 409)
+        self.assertEqual(json.loads((self.root/"settings.json").read_text())["epoch"], 1)
+        self.assertNotIn("epoch", self.api.get(self.base+"settings").json())
+
+    @patch("app.r6c_control.subprocess.run")
+    def test_frame(self, run):
+        url = self.base + "preview/"
+        self.assertEqual(self.api.get(url+"1").status_code, 401)
+        self.assertEqual(self.api.get(url+"5", headers=self.auth).status_code, 404)
+        run.assert_not_called()
+        run.return_value.stdout = b"\xff\xd8test"
+        result = self.api.get(url+"2", headers=self.auth)
+        self.assertEqual(result.content, run.return_value.stdout)
+        self.assertIn("rtsp://127.0.0.1:8554/slot2", run.call_args.args[0])
+
+    def test_permissions(self):
+        for path in ("ports", "confirm", "update"):
+            self.assertEqual(self.api.post(self.base+path, json={}).status_code, 401)

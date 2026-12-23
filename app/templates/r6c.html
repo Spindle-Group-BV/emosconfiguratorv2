@@ -2,39 +2,70 @@
 <html lang="nl">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Spindle | EMOS Streamingbox</title>
+<title>Spindle · EMOS Streamingbox</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f2f5f7;color:#152e3e;font:15px system-ui}
-header{background:#102b3b;color:white}header div,main{max-width:1120px;margin:auto;padding:20px 24px}
-header div,.bar,.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-b{letter-spacing:.14em}header span{color:#acccd4}#host,.actions{margin-left:auto}
-h1{font-size:clamp(24px,4vw,34px);letter-spacing:-.04em;margin:0}h2{font-size:18px;margin:0}
-.bar{margin:14px 0}p,small,dt{color:#526a79}p{line-height:1.55}small{display:block;margin-top:6px}
-button,input,select{font:inherit;border:1px solid #c5d2d8;border-radius:7px;padding:10px 12px;background:white;color:inherit;min-width:0}
-button{cursor:pointer;font-weight:600}button:hover{border-color:#008876}button.primary{background:#006b60;color:white;border-color:#006b60}
+*{box-sizing:border-box}body{margin:0;background:#f2f5f8;color:#142e40;font:14px "Open Sans",Arial,sans-serif}
+header{background:#102839;color:white}header>div,main{max-width:1220px;margin:auto;padding:0 32px}
+header>div,.bar,.actions,nav,.stats,.item,.brand{display:flex;align-items:center;gap:12px}
+header>div{height:72px}b{letter-spacing:.13em;font-size:19px}.brand{gap:9px}.brand svg{width:32px}
+header span{color:#b6ccd8;border-left:1px solid #436074;padding-left:18px;margin-left:10px}
+#host,.actions{margin-left:auto}#host{font:13px monospace;color:#c5dbe6}
+#demo{background:#ffe5a0;color:#563a04;font-weight:bold;font-size:11px;padding:5px 10px;border-radius:4px;letter-spacing:.08em}
+nav{border-bottom:1px solid #d9e2e8;gap:30px}
+nav button{padding:18px 0 15px;border:0;border-bottom:3px solid transparent;border-radius:0;background:none;color:#516675}
+nav button.active{border-color:#008379;color:#006e65}
+h1{font-size:28px;letter-spacing:-.04em;margin:0}h2{font-size:17px;margin:0;letter-spacing:-.02em}
+.bar{margin:24px 0 18px;flex-wrap:wrap}p,small,dt,footer{color:#536b7d}p{line-height:1.55}small{display:block;margin-top:6px}
+button,input,select{font:inherit;border:1px solid #cad7df;border-radius:7px;padding:10px 13px;background:white;color:inherit;min-width:0}
+button{cursor:pointer;font-weight:600}button:hover{border-color:#008876;color:#00685e}button.primary{background:#00776c;color:white;border-color:#00776c}
 button:disabled,input:disabled,select:disabled{opacity:.55;cursor:default}
-section,.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-article,dialog{background:white;border:1px solid #d9e2e7;border-radius:14px;padding:20px;color:inherit}
-article .bar{margin-top:0}article button{margin-left:auto;font-size:13px}
-dl{display:grid;grid-template-columns:auto 1fr;gap:9px;margin:18px 0}dd{text-align:right;margin:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
-.tag{font-size:13px;background:#edf2f5;border-radius:6px;padding:5px 8px;color:#42596a}
+section,.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+article,dialog,.stats{background:white;border:1px solid #d9e2e7;border-radius:12px;padding:20px;box-shadow:0 2px 3px #10283904;color:inherit}
+article .bar{margin:0 0 16px}article button{margin-left:auto;font-size:13px;padding:7px 12px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:10px;margin:0;flex:1}dd{text-align:right;margin:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;font-weight:600}
+.tag{font-size:12px;background:#edf2f5;border-radius:18px;padding:5px 10px;color:#42596a;font-weight:600}
 .good{color:#006454;background:#d9f6ec}.bad{color:#9e371c;background:#ffede4}
-footer{padding:18px 0;color:#526a79;font-size:13px}
+footer{padding:18px 0;font-size:12px}
+.stats{padding:17px 0;gap:0}.stats div{padding:0 24px;flex:1;color:#546c7b;font-size:13px;border-left:1px solid #e4eaee}.stats div:first-child{border:0}.stats strong{display:block;color:#112e40;font-size:22px;padding-top:4px}
+#info{font-size:13px}.item{gap:18px;font-size:13px}
+button.feed{position:relative;display:grid;place-items:center;overflow:hidden;background:#182f3e;border:0;color:#adbec9;width:42%;height:138px;margin:0;padding:0;border-radius:7px}
+.feed svg,.feed img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}.feed span{position:absolute;bottom:8px;left:8px;background:#0a1a29dc;padding:4px 8px;border-radius:4px;color:white;font-size:11px}
+article small{border-top:1px solid #ebeff3;padding-top:12px;margin-top:15px;font:12px monospace}
 dialog{width:min(510px,95vw);max-height:92vh}dialog::backdrop{background:#102b3b88}
 label{display:grid;gap:6px;font-size:14px;font-weight:500}label.inline{display:flex;align-items:center;margin:15px 0}
 input[type=checkbox]{accent-color:#006b60;width:18px;height:18px}
 fieldset{border:0;padding:0;margin:16px 0;min-width:0}
 [hidden]{display:none!important}#error{color:#a22}#notice{padding:10px 14px;border-radius:8px;background:#fff2d6}
-@media(max-width:710px){section{grid-template-columns:1fr}main{padding:14px}.actions{margin-left:0}article{padding:15px}header div{padding:15px}#host{display:none}}
+#detail{width:min(850px,95vw)}#picture img,#picture svg{display:block;width:100%;max-height:66vh;object-fit:contain;background:#112b3c}
+#links label{margin:9px 0}#links h2{margin-top:16px}#manage button{margin:4px 8px 4px 0}
+@media(max-width:980px){section{grid-template-columns:1fr}.stats div{padding:0 12px}.stats strong{font-size:18px}}
+@media(max-width:710px){main{padding:0 14px}.actions{margin-left:0}article{padding:15px}header>div{padding:12px;height:60px}#host,header span{display:none}#demo{margin-left:auto}.stats{display:grid;grid-template-columns:1fr 1fr;row-gap:12px}.stats div{font-size:12px}.item{display:block}button.feed{width:100%;height:170px;margin-bottom:16px}nav{gap:18px}nav button{font-size:13px}.grid{gap:10px}.bar{gap:8px}article button{padding:7px}.tag{font-size:11px}}
+header>div,.bar,.actions,nav,.item,.brand{gap:0}nav button+button{margin-left:24px}.brand b{margin-left:9px}#demo,.actions button+button,.bar .tag{margin-left:12px}.item dl{margin-left:16px}@media(max-width:710px){.item dl{margin-left:0}#demo{margin-left:auto}nav button+button{margin-left:12px}}
 </style>
-<header><div><b>SPINDLE</b><span>EMOS / R6C</span><span id="host"></span></div></header>
+<header><div><div class="brand"><svg viewBox="0 0 34 36" aria-hidden="true"><path fill="#42ddc0" d="M1 14 12 3h21l-7 7H15l-4 4h15l-7 7H1zM33 22 22 33H1l7-7h11l4-4z"/></svg><b>SPINDLE</b></div><span>EMOS Streamingbox</span><div id="host"></div><div id="demo" hidden>DEMO</div></div></header>
 <main>
+<nav><button class="active" id="home">Cameraoverzicht</button><button id="network">Netwerk</button><button id="tools">Beheer</button></nav>
+<button id="confirm" class="primary" hidden>Netwerk bevestigen</button>
+<div id="overview">
 <div class="bar"><h1>Cameraoverzicht</h1><div class="actions">
-<button id="network">Camera-interface</button><button class="primary" id="scan">Nu scannen</button></div></div>
+<button id="preview">Voorbeelden tonen</button><button class="primary" id="scan">Nu scannen</button></div></div>
+<div class="stats" id="metrics"></div>
 <p id="info">Status ophalen…</p>
 <p id="notice" role="status" hidden></p>
 <section id="cards"></section>
 <footer id="system"></footer>
+</div>
+<div id="manage" hidden>
+<div class="bar"><h1>Beheer</h1></div>
+<section>
+<article><h2>Configuratie</h2><p>Bewaar de vier streamprofielen en de gekozen camera-interface in een JSON-bestand. IP-adressen en sleutels blijven op het apparaat.</p>
+<button id="download">Exporteren</button><button id="upload">Importeren</button></article>
+<article><h2>Software bijwerken</h2><p id="version"></p><p>Kies een ondertekend Spindle-pakket (.emos) voor de R6C. Het bijwerken onderbreekt de streams kort. Ubuntu blijft behouden.</p><button id="update">Pakket kiezen</button></article>
+<article><h2>Fabrieksinstellingen</h2><p>Wis de cameratoewijzingen en herstel de standaardprofielen. Netwerkinstellingen, apparaatidentiteit en beheersleutel blijven behouden.</p><button id="reset">Camera’s en profielen herstellen</button></article>
+<article><h2>Apparaat</h2><p id="machine"></p><button id="interface">Camera-interface kiezen</button></article>
+</section>
+</div>
+<dialog id="detail"><div id="picture"></div><button id="closeView">Sluiten</button></dialog>
 </main>
 <dialog id="edit">
 <form id="form">
@@ -52,12 +83,18 @@ fieldset{border:0;padding:0;margin:16px 0;min-width:0}
 </fieldset>
 <small id="rate"></small>
 </fieldset>
-<label>Beheersleutel<input id="secret" type="password" autocomplete="off" required></label>
+<fieldset id="extra" hidden disabled>
+<div id="links"></div>
+<input id="file" type="file" hidden>
+<label id="sure" hidden>Typ HERSTEL om te bevestigen<input id="word"></label>
+</fieldset>
+<label id="key">Beheersleutel<input id="secret" type="password" autocomplete="off" required></label>
 <p id="error" role="alert"></p>
 <div class="bar"><button type="button" id="cancel">Annuleren</button><button class="primary" id="submit">Opslaan</button></div>
 </form>
 </dialog>
 <script>
+const demo=false;
 const $=id=>document.getElementById(id);
 let settings, state, editing, pending, timer, generation=0;
 const labels={starting:'Start op',waiting:'Wacht op camera',disabled:'Uitgeschakeld',receiving:'Video ontvangen',down:'Geen video',error:'Procesfout',stale:'Controle verlopen',unknown:'Onbekend'};
@@ -65,6 +102,7 @@ function add(p,tag,value,style=''){
  const e=document.createElement(tag);e.textContent=value;e.className=style;p.append(e);return e;
 }
 async function request(path,options={}){
+ if(demo)return fake(path,options);
  const r=await fetch('/api/r6c/'+path,{cache:'no-store',signal:AbortSignal.timeout(6000),...options});
  const body=await r.json();
  if(!r.ok)throw Error(typeof body.detail==='string'?body.detail:'Controleer de invoer.');
@@ -73,6 +111,18 @@ async function request(path,options={}){
 function notice(text){$('notice').hidden=!text;$('notice').textContent=text}
 function render(){
  const sys=state.system;
+ $('confirm').hidden=!state.trial;
+ if(state.trial)$('confirm').textContent='Netwerk bevestigen · '+state.remaining+' s';
+ $('preview').textContent=(demo?visible:showing)?'Voorbeelden uit':'Voorbeelden tonen';
+ $('metrics').replaceChildren();
+ const enabled=Object.values(settings.profiles).filter(p=>p.enabled);
+ const active=Object.values(state.workers).filter(v=>v==='receiving').length;
+ const bitrate=enabled.some(p=>p.codec==='mjpeg')?'Variabel':(enabled.reduce((n,p)=>n+p.kbps,0)/1000).toLocaleString('nl-NL')+' Mbit/s';
+ for(const [k,v] of [['Video ontvangen',active+' / 4'],['Doelbitrate totaal',bitrate],['Geheugen',(sys.ram??'—')+' %'],['Temperatuur',(sys.temperature??'—')+' °C']]){
+  add(add($('metrics'),'div',k),'strong',v);
+ }
+ $('machine').textContent=sys.host+' · '+sys.kernel+' · '+state.interfaces.join(', ');
+ $('version').textContent='R6C · versie '+(state.version||sys.version||'ontwikkeling');
  $('host').textContent=sys.host;
  $('system').textContent='Kernel '+sys.kernel+'  ·  Systeembelasting (1 min) '+sys.load+'  ·  RAM '+(sys.ram??'—')+'%  ·  CPU/SoC '+(sys.temperature??'—')+' °C';
  const fresh=state.fresh&&state.interface===settings.interface;
@@ -85,12 +135,21 @@ function render(){
   const box=add($('cards'),'article',''), top=add(box,'div','','bar');
   add(top,'h2','Slot '+i);add(top,'span',labels[status]||'Onbekend','tag '+(status==='receiving'?'good':['error','down'].includes(status)?'bad':''));
   add(top,'button','Instellen').onclick=()=>openEditor(i);
-  const dl=add(box,'dl','');
+  const item=add(box,'div','','item');
+  const feed=add(item,'button',status==='receiving'?'Voorbeeld openen':'Geen beeld','feed');
+  if(showing&&!demo&&status==='receiving'&&thumbs.has(i))feed.append(thumbs.get(i));
+  else thumbs.delete(i);
+  feed.disabled=status!=='receiving';
+  if(!feed.disabled){
+   feed.onclick=()=>showFrame(i);
+   if((demo?visible:showing)&&!$('detail').open)frame(feed,i);
+  }
+  const dl=add(item,'dl','');
   function field(k,v){add(dl,'dt',k);add(dl,'dd',v)}
   field('Detectie',!fresh?'Onbekend':!cam?'Vrij':cam.detected?'Gezien':'Afwezig');
   field('MAC',cam?.mac||'—');field('Bron',cam?.ip||'—');
   field('UDP-doel',cam?cam.destination+':'+cam.udp_dport:'—');
-  field('Profiel',(p.enabled?'Aan':'Uit')+' · '+(p.codec==='mjpeg'?'MJPEG':p.codec.toUpperCase()+' · '+p.kbps+' kbit/s · '+p.fps+' fps'));
+  field('Codec',p.enabled?p.codec.toUpperCase():'Uit');field('Doel',p.enabled&&p.codec!=='mjpeg'?p.kbps+' kbit/s · '+p.fps+' fps':'—');
   add(box,'small','RTSP via klantnetwerk · :8554/slot'+i);
  }
 }
@@ -125,9 +184,9 @@ function openEditor(id){
   for(const key of ['codec','kbps','fps','decoder','resolution'])$(key).value=p[key]??'source';
   rate();
  }
- $('edit').showModal();
+ setupExtra(id);$('edit').showModal();
 }
-$('network').onclick=()=>openEditor('net');$('scan').onclick=()=>openEditor('scan');
+$('network').onclick=()=>openEditor('ports');$('scan').onclick=()=>openEditor('scan');
 $('codec').onchange=rate;$('cancel').onclick=()=>$('edit').close();
 $('edit').onclose=()=>{$('secret').value=''};
 $('form').onsubmit=async e=>{
@@ -135,7 +194,7 @@ $('form').onsubmit=async e=>{
  const {id,config}=editing, headers={Authorization:'Bearer '+$('secret').value};
  $('submit').disabled=true;
  try{
-  if(id==='scan'){
+  if(typeof id==='string' && !['scan','net'].includes(id)){await maintenance(id,headers,config)}else if(id==='scan'){
    await request('scan',{method:'POST',headers});
    pending={before:state.scanned_at,until:Date.now()+15000};
   }else{
@@ -145,10 +204,127 @@ $('form').onsubmit=async e=>{
    headers['Content-Type']='application/json';
    await request('settings?revision='+revision,{method:'PUT',headers,body:JSON.stringify(body)});
   }
-  $('edit').close();await refresh();
+  $('edit').close();
+  if(id==='watch'&&chosen)showFrame(chosen);
+  await refresh();
  }catch(err){$('error').textContent=err.message}
  finally{$('submit').disabled=false}
 };
+const thumbs=new Map();
+let showing='', viewTimer, chosen, ports=[];
+$('demo').hidden=!demo;
+function tab(manage){
+ $('overview').hidden=manage;$('manage').hidden=!manage;
+ $('tools').className=manage?'active':'';$('home').className=manage?'':'active';
+}
+$('home').onclick=()=>tab(false);$('tools').onclick=()=>tab(true);
+$('interface').onclick=()=>openEditor('net');
+for(const id of ['reset','upload','update','confirm'])$(id).onclick=()=>openEditor(id);
+$('download').onclick=()=>{
+ if(!settings)return;
+ const {interface:nic,profiles}=settings;
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([JSON.stringify({schema:'emos-r6c-1',interface:nic,profiles},null,2)],{type:'application/json'}));
+ a.download='emos-r6c.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+const dialogs={
+ ports:['Netwerk testen','Beide poorten worden tegelijk gewijzigd. Maak zo nodig opnieuw verbinding en bevestig binnen 90 seconden. Anders worden de vorige instellingen hersteld.','90 seconden testen'],
+ confirm:['Netwerk bevestigen','Bewaar beide adressen na de verbindingsproef.','Bevestigen'],
+ upload:['Configuratie importeren','Vervang alle vier profielen en de camera-interface met een EMOS-export.','Importeren'],
+ reset:['Camera’s herstellen','Verwijder de koppelingen en zet alle streams uit. De scan kan aangesloten camera’s opnieuw toewijzen.','Herstellen'],
+ update:['Software bijwerken','Alleen ondertekende R6C-applicatiepakketten. De verbinding wordt tijdelijk onderbroken.','Installeren'],
+ watch:['Camerabeeld bekijken','De sleutel blijft in het geheugen tot je de voorbeelden uitschakelt of de pagina sluit.','Beelden tonen']
+};
+function setupExtra(id){
+ const extra=$('extra'), file=$('file');
+ extra.hidden=extra.disabled=!dialogs[id];
+ $('secret').disabled=$('key').hidden=demo;
+ $('links').replaceChildren();file.value='';$('word').value='';
+ if(extra.hidden)return;
+ [$('heading').textContent,$('hint').textContent,$('submit').textContent]=dialogs[id];
+ file.hidden=!['upload','update'].includes(id);file.accept=id==='upload'?'.json':'.emos';
+ $('sure').hidden=id!=='reset';
+ if(id==='confirm')editing.trial=state.trial;
+ if(id!=='ports')return;
+ if(!demo&&!state.managed){
+  ports=[];$('error').textContent='Netwerkbeheer is niet geactiveerd in deze installatie.';return;
+ }
+ ports=state.interfaces.filter(n=>/^(eth|en)/.test(n)).map(name=>{
+  const data=state.ports?.[name]||{};
+  add($('links'),'h2',name);
+  const mode=add(add($('links'),'label','IPv4'),'select','');
+  mode.append(new Option('Automatisch (DHCP)','auto'),new Option('Vast IP-adres','fixed'));
+  mode.value=data.address?'fixed':'auto';
+  const address=add(add($('links'),'label','Adres met prefix'),'input','');
+  const gateway=add(add($('links'),'label','Gateway (optioneel)'),'input','');
+  address.placeholder='192.168.2.150/24';address.value=data.address||'';gateway.value=data.gateway||'';
+  mode.onchange=()=>{gateway.disabled=address.disabled=mode.value==='auto'};mode.onchange();
+  return {name,mode,address,gateway};
+ });
+ if(ports.length!==2)$('error').textContent='Twee ethernetpoorten vereist.';
+}
+async function maintenance(id,headers,config){
+ if(id==='watch'){showing=headers.Authorization;return}
+ let path=id,method='POST',data={};
+ if(id==='ports'){
+  if(state.trial)throw Error('Bevestig eerst de lopende netwerktest of wacht op herstel.');
+  if(ports.length!==2)throw Error('Twee ethernetpoorten vereist.');
+  for(const p of ports)data[p.name]=p.mode.value==='auto'?{}:{address:p.address.value.trim(),gateway:p.gateway.value.trim()};
+ }
+ if(id==='confirm')data.trial=editing.trial;
+ if(id==='reset'){
+  if($('word').value!=='HERSTEL')throw Error('Typ HERSTEL om te bevestigen.');
+  path+='?revision='+config.revision;
+ }
+ if(id==='upload'||id==='update'){
+  const file=$('file').files[0];
+  if(!file||file.size>1048576)throw Error('Kies een bestand van maximaal 1 MiB.');
+  data=JSON.parse(await file.text());
+  if(id==='upload'){
+   if(data.schema!=='emos-r6c-1')throw Error('Onbekend exportformaat.');
+   delete data.schema;path='settings?revision='+config.revision;method='PUT';
+  }
+ }
+ headers['Content-Type']='application/json';
+ await request(path,{method,headers,body:JSON.stringify(data)});
+ tab(false);
+ if(id==='ports')alert('Netwerktest aangevraagd. Bevestig op het overzicht zodra de nieuwe verbinding werkt.');
+ if(id==='update')alert('Pakket geaccepteerd. Controleer de versie onder Beheer na het herstarten.');
+}
+async function frame(target,i){
+ if(demo)return example(target,i);
+ const key=showing;
+ try{
+  const r=await fetch('/api/r6c/preview/'+i,{headers:{Authorization:key},cache:'no-store',signal:AbortSignal.timeout(8000)});
+  if(r.status===401)showing='';
+  if(!r.ok)throw Error();
+  const blob=await r.blob();
+  if(!target.isConnected||key!==showing||target===$('picture')&&(!target.parentNode.open||chosen!==i))return;
+  const img=new Image();img.alt='Slot '+i;
+  img.onload=img.onerror=()=>URL.revokeObjectURL(img.src);
+  if(target!==$('picture'))thumbs.set(i,img);
+  img.src=URL.createObjectURL(blob);target.replaceChildren(img);
+ }catch(e){if(key===showing)target.textContent='Beeld tijdelijk niet beschikbaar'}
+}
+function showFrame(i){
+ chosen=i;
+ if(!demo&&!showing)return openEditor('watch');
+ $('picture').textContent='Beeld ophalen…';
+ if(!$('detail').open)$('detail').showModal();
+ async function tick(){
+  await frame($('picture'),i);
+  if($('detail').open&&chosen===i&&(demo||showing))viewTimer=setTimeout(tick,1000);
+ }
+ tick();
+}
+$('closeView').onclick=()=>$('detail').close();
+$('detail').onclose=()=>{clearTimeout(viewTimer);chosen=null;$('picture').replaceChildren()};
+$('preview').onclick=()=>{
+ chosen=null;
+ if(showing||demo){showing='';if(demo)visible=!visible;render()}
+ else openEditor('watch');
+};
+
 refresh();
 </script>
 </html>

@@ -15,7 +15,7 @@ done
 for file in build-rootfs-img.sh mk-emmc-image.sh "$os/parameter.txt" eflasher/parameter.txt; do
     [[ -s "$vendor/$file" ]] || { echo "Missing vendor input: $file"; exit 1; }
 done
-for file in usr/bin/python3 usr/bin/ssh-keygen usr/bin/ffprobe usr/bin/gst-launch-1.0 usr/bin/gst-inspect-1.0; do
+for file in usr/bin/python3 usr/bin/ffmpeg usr/sbin/netplan usr/bin/openssl usr/bin/ssh-keygen usr/bin/ffprobe usr/bin/gst-launch-1.0 usr/bin/gst-inspect-1.0; do
     [[ -x "$base/$file" ]] || { echo "Missing target binary: $file"; exit 1; }
 done
 for module in fastapi uvicorn; do
@@ -31,6 +31,7 @@ done
 for path in etc/systemd/system/mediamtx.service etc/systemd/system/multi-user.target.wants/mediamtx.service etc/emos var/lib/emos-control var/lib/emos-r6c var/lib/spindle opt/emos; do
     [[ ! -e "$base/$path" && ! -L "$base/$path" ]] || { echo "Use a clean base without $path"; exit 1; }
 done
+if [[ -n "${EMOS_RELEASE_PEM:-}" ]]; then openssl pkey -pubin -in "$EMOS_RELEASE_PEM" -noout; fi
 if [[ "$mode" == check ]]; then echo "Base inputs present. No image built."; exit 0; fi
 [[ $EUID == 0 ]] || { echo 'Build as root on an isolated Linux builder'; exit 1; }
 mkdir -m 700 "$work"
@@ -39,6 +40,11 @@ cd "$work"
 [[ ! -e rootfs && ! -e out && ! -L rootfs && ! -L out ]] || { echo 'Use a fresh vendor checkout'; exit 1; }
 cp -a "$base" rootfs
 bash "$here/stage-control.sh" "$work/rootfs"
+if [[ -n "${EMOS_RELEASE_PEM:-}" ]]; then openssl pkey -pubin -in "$EMOS_RELEASE_PEM" -pubout -out rootfs/etc/emos/release.pem; fi
+if [[ -n "${EMOS_NICS:-}" ]]; then
+    read -r -a nics <<< "$EMOS_NICS"
+    python3 -B "$here/base-network.py" "$work/rootfs" "${nics[@]}"
+fi
 # Only sanitize the private build copy. Do not follow a copied machine-id symlink.
 rm -f rootfs/etc/machine-id rootfs/var/lib/dbus/machine-id rootfs/etc/ssh/ssh_host_* rootfs/var/lib/systemd/random-seed
 install -m 444 /dev/null rootfs/etc/machine-id

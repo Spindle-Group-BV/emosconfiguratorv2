@@ -112,7 +112,7 @@ def run(slot):
             if SETTINGS.exists():
                 settings = json.loads(SETTINGS.read_text())
                 profile = settings["profiles"][str(slot)]
-                if snapshot and snapshot["interface"] != settings["interface"]:
+                if snapshot and (snapshot["interface"] != settings["interface"] or snapshot.get("epoch", 0) != settings.get("epoch", 0)):
                     snapshot = None
             else:
                 profile = json.loads(PROFILES.read_text()).get(str(slot), {})

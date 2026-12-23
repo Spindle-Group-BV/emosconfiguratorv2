@@ -55,3 +55,12 @@ class Discovery(unittest.TestCase):
             with self.assertRaises(PermissionError):
                 scan(path, "eth0")
             self.assertEqual(before, path.read_bytes())
+
+    def test_reset_discards_old_assignment(self):
+        with tempfile.TemporaryDirectory() as d, patch("app.r6c_discovery.capture") as capture:
+            path = Path(d) / "state.json"
+            capture.return_value = {parse(B)["mac"]: parse(B)}
+            scan(path, "eth0")
+            capture.return_value = {}
+            self.assertEqual(len(scan(path, "eth0")["slots"]), 1)
+            self.assertEqual(scan(path, "eth0", 1)["slots"], [])

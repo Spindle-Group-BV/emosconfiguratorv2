@@ -27,7 +27,7 @@ class Build(unittest.TestCase):
                 put(base / "usr/lib/aarch64-linux-gnu/gstreamer-1.0" / name)
             # Minimal non-runnable AArch64 ELF header to exercise the 'file' check.
             elf = b"\x7fELF\x02\x01\x01" + bytes(9) + b"\x02\x00\xb7\x00\x01" + bytes(43)
-            for filename in ("bin/ssh-keygen", "bin/ffprobe", "bin/gst-launch-1.0",
+            for filename in ("bin/ffmpeg", "bin/openssl", "sbin/netplan", "bin/ssh-keygen", "bin/ffprobe", "bin/gst-launch-1.0",
                              "bin/gst-inspect-1.0", "local/bin/mediamtx", "bin/python3"):
                 put(base / "usr" / filename, elf)
             cmd = ["bash", "firmware/r6c/build-emmc.sh", vendor, base, work]
