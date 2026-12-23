@@ -1,5 +1,7 @@
 # EMOS Configurator
 
+NanoPi R6C development: [discovery, streaming and image staging](firmware/r6c/README.md). Open `/r6c` for stream status.
+
 Tool for configuring EMOS cameras via hotspot or wired setup.
 
 ## Setup
@@ -96,6 +98,3 @@ A `VERSION` file keeps track of the installed version. The utilities in `app/ver
 ## License
 
 This project is licensed under the [MIT License](LICENSE).
-
-
-

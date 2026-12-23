@@ -162,3 +162,38 @@ def show_version():
 def health():
     """Simple health check endpoint."""
     return {"msg": "ok"}
+
+
+@app.get("/api/r6c/slots")
+def r6c_slots():
+    """Last completed scan. Detection does not imply a working RTSP stream."""
+    try:
+        return json.loads(Path("/var/lib/emos-r6c/discovery.json").read_text())
+    except FileNotFoundError:
+        return {"scanned_at": None, "slots": [], "overflow": []}
+    except (OSError, ValueError) as exc:
+        raise HTTPException(503, "Camera snapshot unavailable") from exc
+
+
+@app.get("/r6c", response_class=HTMLResponse)
+def r6c_dashboard():
+    return (Path(__file__).parent / "templates" / "r6c.html").read_text()
+
+
+@app.get("/api/r6c/status")
+def r6c_status():
+    import time
+    from .r6c_stream import age
+
+    snapshot = r6c_slots()
+    stamp = snapshot["scanned_at"]
+    fresh = bool(stamp and 0 <= age(stamp) <= 45)
+    workers = {}
+    for slot in range(1, 5):
+        try:
+            data = json.loads(Path(f"/run/emos-stream-{slot}/status.json").read_text())
+            status = data["status"] if 0 <= time.time() - data["checked_at"] <= 25 else "stale"
+        except (OSError, ValueError, KeyError, TypeError):
+            status = "unknown"
+        workers[slot] = status
+    return dict(snapshot, fresh=fresh, workers=workers)
